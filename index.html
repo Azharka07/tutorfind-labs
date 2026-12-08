@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFind — Поиск репетиторов | Лабораторные работы №7–12</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --radius: 12px;
+      --font-scale: 1;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    body.high-contrast {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #e2e8f0;
+      --text: #000000;
+      --text-muted: #1e293b;
+      --border: #000000;
+      --primary: #0038a8;
+      --primary-hover: #002266;
+      --primary-soft: #bfdbfe;
+    }
+
+    body.large-text {
+      --font-scale: 1.15;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* Accessibility & Topbar */
+    .a11y-bar {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      font-size: calc(13px * var(--font-scale));
+    }
+
+    .a11y-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .a11y-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    header.main-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: calc(20px * var(--font-scale));
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 4px 0;
+    }
+
+    .nav-desktop {
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .burger-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 16px 16px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    @media (min-width: 768px) {
+      .nav-desktop {
+        display: flex;
+      }
+      .burger-btn,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    main {
+      padding: 24px 0 64px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: calc(26px * var(--font-scale));
+      line-height: 1.25;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 36px;
+      }
+      .hero h1 {
+        font-size: calc(34px * var(--font-scale));
+      }
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .search-row {
+        grid-template-columns: 1fr 220px auto;
+      }
+    }
+
+    .field {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .grid-tutors {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-tutors {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-tutors {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tutor-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: calc(13px * var(--font-scale));
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text);
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .state-box {
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .state-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-text);
+    }
+
+    .state-error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-text);
+    }
+
+    .state-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-text);
+    }
+
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 18px;
+    }
+
+    .slot-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .slot-btn.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .filters-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .filters-box {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: calc(14px * var(--font-scale));
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .error-text {
+      color: var(--error-text);
+      font-size: calc(13px * var(--font-scale));
+      margin-top: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="a11y-bar">
+    <div class="container a11y-inner">
+      <span>Лабораторные работы №7–12 • Доступность и адаптивность</span>
+      <div class="a11y-controls">
+        <button type="button" class="chip-btn" id="btnLargeText" onclick="toggleLargeText()">A+ Крупный текст</button>
+        <button type="button" class="chip-btn" id="btnContrast" onclick="toggleContrast()">◐ Контраст</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="container header-inner">
+      <button type="button" class="brand" onclick="navigate('home')">
+        <span>TutorFind</span>
+      </button>
+
+      <nav class="nav-desktop" aria-label="Основная навигация">
+        <button type="button" class="nav-btn active" data-route="home" onclick="navigate('home')">Главная</button>
+        <button type="button" class="nav-btn" data-route="catalog" onclick="navigate('catalog')">Репетиторы</button>
+        <button type="button" class="nav-btn" data-route="bookings" onclick="navigate('bookings')">Мои заявки (<span id="bookingsCount">0</span>)</button>
+        <button type="button" class="nav-btn" data-route="report" onclick="navigate('report')">Отчёт Лаб 7–12</button>
+      </nav>
+
+      <button type="button" class="burger-btn" aria-label="Открыть меню" onclick="toggleMobileMenu()">☰</button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <button type="button" class="nav-btn" onclick="navigate('home'); closeMobileMenu()">Главная</button>
+      <button type="button" class="nav-btn" onclick="navigate('catalog'); closeMobileMenu()">Репетиторы</button>
+      <button type="button" class="nav-btn" onclick="navigate('bookings'); closeMobileMenu()">Мои заявки</button>
+      <button type="button" class="nav-btn" onclick="navigate('report'); closeMobileMenu()">Отчёт Лаб 7–12</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="app"></div>
+  </main>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle" style="margin-top:0">Подтверждение действия</h3>
+      <p id="confirmMessage"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeConfirmModal()">Оставить запись</button>
+        <button type="button" class="btn btn-danger" id="confirmActionBtn">Да, отменить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TUTORS = [
+      {
+        id: 1,
+        name: "Алия Нурланова",
+        initials: "АН",
+        subject: "Математика",
+        level: "5–11 классы, подготовка к экзаменам",
+        format: "Онлайн",
+        price: 4500,
+        rating: 4.9,
+        reviewsCount: 38,
+        experience: "6 лет опыта",
+        about: "Понятно объясняю алгебру, геометрию и подготовку к итоговым экзаменам. Разбираем темы на практике без зубрёжки.",
+        slots: ["Пн 16:00", "Ср 17:30", "Пт 15:00", "Сб 11:00"]
+      },
+      {
+        id: 2,
+        name: "Даниил Волков",
+        initials: "ДВ",
+        subject: "Английский язык",
+        level: "Начальный — Upper-Intermediate",
+        format: "Онлайн / Офлайн",
+        price: 5000,
+        rating: 4.8,
+        reviewsCount: 29,
+        experience: "5 лет опыта",
+        about: "Разговорная практика, грамматика и подготовка к собеседованиям и международным тестам.",
+        slots: ["Вт 18:00", "Чт 18:00", "Сб 13:00"]
+      },
+      {
+        id: 3,
+        name: "Мадина Серикбаева",
+        initials: "МС",
+        subject: "Физика",
+        level: "7–11 классы",
+        format: "Онлайн",
+        price: 4800,
+        rating: 5.0,
+        reviewsCount: 21,
+        experience: "7 лет опыта",
+        about: "Помогаю разобраться в механике, электричестве и решении сложных задач шаг за шагом.",
+        slots: ["Пн 18:30", "Чт 16:30", "Вс 12:00"]
+      },
+      {
+        id: 4,
+        name: "Артур Ким",
+        initials: "АК",
+        subject: "Программирование",
+        level: "С нуля • Python, HTML/CSS/JS",
+        format: "Онлайн",
+        price: 6000,
+        rating: 4.9,
+        reviewsCount: 34,
+        experience: "4 года опыта",
+        about: "Учим писать чистый код, делать учебные проекты и понимать логику алгоритмов.",
+        slots: ["Вт 19:00", "Ср 19:00", "Сб 15:00", "Вс 15:00"]
+      },
+      {
+        id: 5,
+        name: "Елена Морозова",
+        initials: "ЕМ",
+        subject: "Химия и биология",
+        level: "8–11 классы",
+        format: "Офлайн",
+        price: 4200,
+        rating: 4.7,
+        reviewsCount: 16,
+        experience: "8 лет опыта",
+        about: "Систематизируем темы по органической и неорганической химии, биологии человека и генетики.",
+        slots: ["Ср 15:30", "Пт 16:30", "Вс 10:30"]
+      },
+      {
+        id: 6,
+        name: "Тимур Оспанов",
+        initials: "ТО",
+        subject: "Казахский и русский языки",
+        level: "Школьники и студенты",
+        format: "Онлайн / Офлайн",
+        price: 3800,
+        rating: 4.8,
+        reviewsCount: 24,
+        experience: "5 лет опыта",
+        about: "Грамотность, написание эссе, пополнение словарного запаса и уверенная речь.",
+        slots: ["Пн 14:30", "Вт 16:00", "Чт 15:00"]
+      }
+    ];
+
+    const state = {
+      route: "home",
+      selectedTutorId: 1,
+      selectedSlot: "",
+      searchQuery: "",
+      filterSubject: "Все",
+      filterFormat: "Все",
+      maxPrice: 10000,
+      isLoading: false,
+      simulateError: false,
+      reportTab: "ux-states",
+      bookings: [
+        {
+          id: "TF-1024",
+          tutorName: "Алия Нурланова",
+          subject: "Математика",
+          slot: "Ср 17:30",
+          studentName: "Бибіажар",
+          contact: "+7 701 000 00 00",
+          status: "Подтверждена"
+        }
+      ]
+    };
+
+    function updateBookingsCount() {
+      const el = document.getElementById("bookingsCount");
+      if (el) el.textContent = state.bookings.length;
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobileDrawer").classList.toggle("open");
+    }
+
+    function closeMobileMenu() {
+      document.getElementById("mobileDrawer").classList.remove("open");
+    }
+
+    function toggleLargeText() {
+      document.body.classList.toggle("large-text");
+      document.getElementById("btnLargeText").classList.toggle("active");
+    }
+
+    function toggleContrast() {
+      document.body.classList.toggle("high-contrast");
+      document.getElementById("btnContrast").classList.toggle("active");
+    }
+
+    function navigate(route, tutorId = null) {
+      state.route = route;
+      if (tutorId) {
+        state.selectedTutorId = tutorId;
+        state.selectedSlot = "";
+      }
+      document.querySelectorAll(".nav-btn[data-route]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.route === route);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function runSearchWithLoading(nextRoute = "catalog") {
+      state.searchQuery = (document.getElementById("heroSearchInput")?.value ?? state.searchQuery).trim();
+      const subj = document.getElementById("heroSubjectSelect")?.value;
+      if (subj) state.filterSubject = subj;
+      state.isLoading = true;
+      state.route = nextRoute;
+      render();
+      setTimeout(() => {
+        state.isLoading = false;
+        render();
+      }, 450);
+    }
+
+    function resetFilters() {
+      state.searchQuery = "";
+      state.filterSubject = "Все";
+      state.filterFormat = "Все";
+      state.maxPrice = 10000;
+      state.simulateError = false;
+      render();
+    }
+
+    function getFilteredTutors() {
+      return TUTORS.filter(t => {
+        const q = state.searchQuery.toLowerCase();
+        const matchesQuery = !q ||
+          t.name.toLowerCase().includes(q) ||
+          t.subject.toLowerCase().includes(q) ||
+          t.level.toLowerCase().includes(q);
+        const matchesSubject = state.filterSubject === "Все" || t.subject === state.filterSubject;
+        const matchesFormat = state.filterFormat === "Все" || t.format.includes(state.filterFormat);
+        const matchesPrice = t.price <= Number(state.maxPrice || 10000);
+        return matchesQuery && matchesSubject && matchesFormat && matchesPrice;
+      });
+    }
+
+    function renderTutorCard(tutor) {
+      return `
+        <article class="card">
+          <div class="tutor-top">
+            <div class="avatar" aria-hidden="true">${tutor.initials}</div>
+            <div>
+              <h3 style="margin:0; font-size:calc(18px * var(--font-scale));">${tutor.name}</h3>
+              <div style="color:var(--text-muted); font-size:calc(14px * var(--font-scale));">★ ${tutor.rating} (${tutor.reviewsCount} отзывов) • ${tutor.experience}</div>
+            </div>
+          </div>
+          <span class="badge badge-primary">${tutor.subject}</span>
+          <span class="badge">${tutor.format}</span>
+          <p style="margin:8px 0 12px; color:var(--text-muted); font-size:calc(14px * var(--font-scale));">${tutor.about}</p>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto;">
+            <strong>${tutor.price.toLocaleString("ru-RU")} ₸ / час</strong>
+            <button type="button" class="btn btn-primary" onclick="navigate('tutor', ${tutor.id})">Выбрать время</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHome() {
+      const subjects = ["Математика", "Английский язык", "Физика", "Программирование", "Химия и биология", "Казахский и русский языки"];
+      return `
+        <section class="hero">
+          <span class="badge badge-primary">Платформа поиска репетиторов</span>
+          <h1>Найдите репетитора под ваши цели и расписание</h1>
+          <p style="color:var(--text-muted); margin:0;">Сравнивайте преподавателей по предметам, стоимости и формату занятий — и отправляйте заявку за пару минут.</p>
+
+          <div class="search-row">
+            <input type="text" id="heroSearchInput" class="field" placeholder="Предмет, тема или имя репетитора..." value="${state.searchQuery}" />
+            <select id="heroSubjectSelect" class="field" aria-label="Выберите предмет">
+              <option value="Все">Все предметы</option>
+              ${subjects.map(s => `<option value="${s}" ${state.filterSubject === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <button type="button" class="btn btn-primary" onclick="runSearchWithLoading('catalog')">Найти репетитора</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${subjects.map(s => `
+              <button type="button" class="chip-btn" style="margin-top:6px;" onclick="state.filterSubject='${s}'; runSearchWithLoading('catalog')">${s}</button>
+            `).join("")}
+          </div>
+        </section>
+
+        <h2 style="margin:0 0 12px;">Популярные преподаватели</h2>
+        <div class="grid-tutors">
+          ${TUTORS.slice(0, 3).map(renderTutorCard).join("")}
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      const subjects = ["Все", "Математика", "Английский язык", "Физика", "Программирование", "Химия и биология", "Казахский и русский языки"];
+      const filtered = getFilteredTutors();
+
+      let contentHtml = "";
+      if (state.isLoading) {
+        contentHtml = `
+          <div class="state-box">
+            <strong>Загрузка каталога…</strong> Подбираем подходящих репетиторов и проверяем расписание.
+          </div>
+        `;
+      } else if (state.simulateError) {
+        contentHtml = `
+          <div class="state-box state-error" role="alert">
+            <strong>Не удалось загрузить анкеты.</strong> Проверьте подключение к интернету и попробуйте снова.
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-secondary" onclick="state.simulateError=false; render()">Повторить</button>
+            </div>
+          </div>
+        `;
+      } else if (filtered.length === 0) {
+        contentHtml = `
+          <div class="state-box state-warn">
+            <strong>Репетиторы по заданным параметрам не найдены.</strong> Измените фильтры или сбросьте их, чтобы увидеть все анкеты.
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-primary" onclick="resetFilters()">Сбросить фильтры</button>
+            </div>
+          </div>
+        `;
+      } else {
+        contentHtml = `
+          <p style="color:var(--text-muted); margin:8px 0;">Найдено преподавателей: <strong>${filtered.length}</strong></p>
+          <div class="grid-tutors">
+            ${filtered.map(renderTutorCard).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <h1 style="margin:0;">Каталог репетиторов</h1>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="resetFilters()">Сбросить</button>
+            <button type="button" class="btn btn-secondary" onclick="state.simulateError=!state.simulateError; render()">Тест ошибки загрузки</button>
+          </div>
+        </div>
+
+        <div class="card filters-box">
+          <div>
+            <label for="catSearch"><strong>Поиск</strong></label>
+            <input type="text" id="catSearch" class="field" placeholder="Например, математика или Python" value="${state.searchQuery}" oninput="state.searchQuery=this.value; renderCatalogOnly()" />
+          </div>
+          <div>
+            <label for="catSubject"><strong>Предмет</strong></label>
+            <select id="catSubject" class="field" onchange="state.filterSubject=this.value; render()">
+              ${subjects.map(s => `<option value="${s}" ${state.filterSubject === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label for="catFormat"><strong>Формат занятий</strong></label>
+            <select id="catFormat" class="field" onchange="state.filterFormat=this.value; render()">
+              <option value="Все" ${state.filterFormat === "Все" ? "selected" : ""}>Любой формат</option>
+              <option value="Онлайн" ${state.filterFormat === "Онлайн" ? "selected" : ""}>Онлайн</option>
+              <option value="Офлайн" ${state.filterFormat === "Офлайн" ? "selected" : ""}>Офлайн</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalogResults">${contentHtml}</div>
+      `;
+    }
+
+    function renderCatalogOnly() {
+      const el = document.getElementById("catalogResults");
+      if (!el || state.route !== "catalog") return;
+      const filtered = getFilteredTutors();
+      if (filtered.length === 0) {
+        el.innerHTML = `
+          <div class="state-box state-warn">
+            <strong>Подходящих репетиторов пока нет.</strong> Попробуйте изменить запрос или сбросить фильтры.
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-primary" onclick="resetFilters()">Сбросить фильтры</button>
+            </div>
+          </div>
+        `;
+      } else {
+        el.innerHTML = `
+          <p style="color:var(--text-muted); margin:8px 0;">Найдено преподавателей: <strong>${filtered.length}</strong></p>
+          <div class="grid-tutors">${filtered.map(renderTutorCard).join("")}</div>
+        `;
+      }
+    }
+
+    function selectSlot(slot) {
+      state.selectedSlot = slot;
+      document.querySelectorAll(".slot-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.slot === slot);
+      });
+      const warn = document.getElementById("slotWarning");
+      if (warn) warn.style.display = "none";
+    }
+
+    function submitBooking(event, tutorId) {
+      event.preventDefault();
+      const tutor = TUTORS.find(t => t.id === tutorId);
+      const nameInput = document.getElementById("studentName");
+      const contactInput = document.getElementById("studentContact");
+      const commentInput = document.getElementById("studentComment");
+      const slotWarning = document.getElementById("slotWarning");
+      const nameErr = document.getElementById("nameError");
+      const contactErr = document.getElementById("contactError");
+
+      let valid = true;
+      nameErr.textContent = "";
+      contactErr.textContent = "";
+
+      if (!state.selectedSlot) {
+        slotWarning.style.display = "block";
+        valid = false;
+      }
+      if (!nameInput.value.trim()) {
+        nameErr.textContent = "Укажите имя ученика или родителя.";
+        valid = false;
+      }
+      if (!contactInput.value.trim() || contactInput.value.trim().length < 5) {
+        contactErr.textContent = "Введите корректный телефон или email для связи.";
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const newBooking = {
+        id: "TF-" + Math.floor(1000 + Math.random() * 9000),
+        tutorName: tutor.name,
+        subject: tutor.subject,
+        slot: state.selectedSlot,
+        studentName: nameInput.value.trim(),
+        contact: contactInput.value.trim(),
+        comment: commentInput.value.trim(),
+        status: "Отправлена"
+      };
+
+      state.bookings.unshift(newBooking);
+      updateBookingsCount();
+
+      document.getElementById("bookingResult").innerHTML = `
+        <div class="state-box state-success" role="status">
+          <strong>Заявка ${newBooking.id} успешно отправлена!</strong> Вы записаны к преподавателю <strong>${tutor.name}</strong> (${tutor.subject}) на время <strong>${newBooking.slot}</strong>.
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" onclick="navigate('bookings')">Перейти в «Мои заявки»</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTutorDetail() {
+      const tutor = TUTORS.find(t => t.id === state.selectedTutorId) || TUTORS[0];
+      return `
+        <button type="button" class="btn btn-secondary" style="margin-bottom:16px;" onclick="navigate('catalog')">← Назад к каталогу</button>
+
+        <div class="card">
+          <div class="tutor-top">
+            <div class="avatar" style="width:68px; height:68px; font-size:22px;">${tutor.initials}</div>
+            <div>
+              <h1 style="margin:0; font-size:calc(24px * var(--font-scale));">${tutor.name}</h1>
+              <div style="color:var(--text-muted);">${tutor.subject} • ★ ${tutor.rating} (${tutor.reviewsCount} отзывов) • ${tutor.experience}</div>
+            </div>
+          </div>
+
+          <p>${tutor.about}</p>
+          <p style="margin:0 0 16px;"><strong>Уровень:</strong> ${tutor.level} • <strong>Формат:</strong> ${tutor.format} • <strong>Стоимость:</strong> ${tutor.price.toLocaleString("ru-RU")} ₸/час</p>
+
+          <h2 style="margin:0 0 8px; font-size:calc(18px * var(--font-scale));">1. Выберите свободное время</h2>
+          <div class="slots">
+            ${tutor.slots.map(slot => `
+              <button type="button" class="slot-btn ${state.selectedSlot === slot ? "selected" : ""}" data-slot="${slot}" onclick="selectSlot('${slot}')">${slot}</button>
+            `).join("")}
+          </div>
+
+          <div id="slotWarning" class="state-box state-warn" style="display:none;">
+            <strong>Время не выбрано.</strong> Нажмите на один из доступных слотов расписания выше перед отправкой заявки.
+          </div>
+
+          <h2 style="margin:16px 0 8px; font-size:calc(18px * var(--font-scale));">2. Оформление заявки</h2>
+          <form onsubmit="submitBooking(event, ${tutor.id})" novalidate>
+            <div style="margin-bottom:12px;">
+              <label for="studentName"><strong>Ваше имя *</strong></label>
+              <input type="text" id="studentName" class="field" placeholder="Например, Айдана" />
+              <div class="error-text" id="nameError"></div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label for="studentContact"><strong>Телефон или Telegram / Email *</strong></label>
+              <input type="text" id="studentContact" class="field" placeholder="+7 707 123 45 67 или @username" />
+              <div class="error-text" id="contactError"></div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <label for="studentComment"><strong>Цель занятий (необязательно)</strong></label>
+              <textarea id="studentComment" class="field" rows="2" placeholder="Подтянуть тему, подготовиться к контрольной..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Отправить заявку</button>
+          </form>
+
+          <div id="bookingResult"></div>
+        </div>
+      `;
+    }
+
+    function openConfirmCancel(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      document.getElementById("confirmMessage").textContent =
+        `Отменить заявку ${booking.id} к репетитору «${booking.tutorName}» на время ${booking.slot}?`;
+      const actionBtn = document.getElementById("confirmActionBtn");
+      actionBtn.onclick = () => {
+        state.bookings = state.bookings.filter(b => b.id !== bookingId);
+        updateBookingsCount();
+        closeConfirmModal();
+        render();
+      };
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function renderBookings() {
+      if (state.bookings.length === 0) {
+        return `
+          <h1>Мои заявки</h1>
+          <div class="card">
+            <div class="state-box state-warn" style="margin-top:0;">
+              <strong>У вас пока нет активных заявок.</strong> Выберите предмет и удобное время в каталоге репетиторов.
+            </div>
+            <button type="button" class="btn btn-primary" onclick="navigate('catalog')">Перейти в каталог</button>
+          </div>
+        `;
+      }
+
+      return `
+        <h1>Мои заявки</h1>
+        <div class="grid-tutors">
+          ${state.bookings.map(b => `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>№ ${b.id}</strong>
+                <span class="badge badge-primary">${b.status}</span>
+              </div>
+              <h3 style="margin:8px 0 4px;">${b.tutorName}</h3>
+              <p style="margin:0 0 12px; color:var(--text-muted);">${b.subject} • <strong>${b.slot}</strong><br/>Контакт: ${b.contact}</p>
+              <button type="button" class="btn btn-danger" onclick="openConfirmCancel('${b.id}')">Отменить заявку</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderReport() {
+      const tabs = [
+        { id: "ux-states", label: "Лаб 8: UX Writing и состояния" },
+        { id: "a11y", label: "Лаб 9: Доступность (Before/After)" },
+        { id: "responsive", label: "Лаб 7 и 10: Адаптивность и UI Kit" },
+        { id: "ux-test", label: "Лаб 11 и 12: UX-тест и сценарий" }
+      ];
+
+      let body = "";
+      if (state.reportTab === "ux-states") {
+        body = `
+          <h3>Система состояний интерфейса и UX Writing</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Состояние</th><th>Текст сообщения</th><th>Следующее действие</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Loading</strong></td><td>Загрузка каталога… Подбираем подходящих репетиторов и проверяем расписание.</td><td>Показать индикатор / скелетон ожидания</td></tr>
+                <tr><td><strong>Success</strong></td><td>Заявка успешно отправлена! Репетитор обычно отвечает в течение 2 часов.</td><td>Предложить перейти в «Мои заявки»</td></tr>
+                <tr><td><strong>Error</strong></td><td>Не удалось отправить заявку / загрузить анкеты. Проверьте подключение и попробуйте снова.</td><td>Кнопка «Повторить» или подсказка у поля</td></tr>
+                <tr><td><strong>Empty State</strong></td><td>Подходящих репетиторов пока нет. Измените фильтры или сбросьте их.</td><td>Кнопка «Сбросить фильтры»</td></tr>
+                <tr><td><strong>Confirmation</strong></td><td>Отменить заявку к репетитору на выбранное время?</td><td>Кнопки «Оставить запись» / «Да, отменить»</td></tr>
+                <tr><td><strong>Warning</strong></td><td>Время не выбрано. Выберите свободный слот перед отправкой заявки.</td><td>Подсветить доступные слоты расписания</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.reportTab === "a11y") {
+        body = `
+          <h3>Аудит доступности (Before → Problem → Solution → After)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Элемент</th><th>Before → Problem</th><th>Solution → After</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Контраст текста</td><td>Светло-серый текст на белом фоне → плохо читается при ярком освещении</td><td>Задан тёмный текст #0F172A / #475569 и режим «◐ Контраст»</td></tr>
+                <tr><td>Размер шрифта</td><td>Мелкий текст 12–13px в карточках → пользователи щурятся на телефоне</td><td>Базовый шрифт 16px и переключатель «A+ Крупный текст»</td></tr>
+                <tr><td>Кнопки и слоты</td><td>Небольшие кнопки 28–32px → промахи на сенсорном экране</td><td>Минимальная высота интерактивных элементов 44px</td></tr>
+                <tr><td>Фокус с клавиатуры</td><td>Отсутствует видимая обводка при переходе Tab → непонятно, где фокус</td><td>Добавлен чёткий :focus-visible контур акцентным цветом</td></tr>
+                <tr><td>Ошибки форм</td><td>Пустая форма молча не отправляется → пользователь не понимает причину</td><td>Явные сообщения об ошибках под полями и предупреждение о слоте</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.reportTab === "responsive") {
+        body = `
+          <h3>Адаптивность (Desktop / Tablet / Mobile) и UI Kit</h3>
+          <ul>
+            <li><strong>Desktop (≥1024px):</strong> 3 карточки репетиторов в ряд, горизонтальное меню, расширенная строка поиска.</li>
+            <li><strong>Tablet (768px–1023px):</strong> 2 карточки в ряд, компактная шапка, фильтры в 3 колонки.</li>
+            <li><strong>Mobile (&lt;768px):</strong> 1 карточка в колонку, выдвижное меню «☰», кнопки во всю ширину.</li>
+            <li><strong>UI Kit и компоненты:</strong> кнопки (.btn, .chip-btn, .slot-btn), карточки (.card), поля ввода (.field), бейджи (.badge), модальное окно подтверждения.</li>
+          </ul>
+        `;
+      } else {
+        body = `
+          <h3>Сквозной сценарий (Лаб 12) и протокол UX-тестирования (Лаб 11)</h3>
+          <p><strong>Сценарий:</strong> Главная → Поиск/Каталог → Профиль репетитора → Выбор слота времени → Заполнение и отправка заявки → «Мои заявки».</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Пользователь</th><th>Задача</th><th>Результат</th><th>Время</th><th>Замечания / Улучшение</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Пользователь 1</td><td>Найти репетитора по математике</td><td>Выполнено</td><td>22 сек</td><td>Добавлены быстрые теги предметов на главной</td></tr>
+                <tr><td>Пользователь 2</td><td>Выбрать время и отправить заявку</td><td>Выполнено</td><td>38 сек</td><td>Добавлено явное предупреждение, если слот не выбран</td></tr>
+                <tr><td>Пользователь 3</td><td>Отменить запись через подтверждение</td><td>Выполнено</td><td>19 сек</td><td>Добавлено модальное окно с явной кнопкой отмены</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      return `
+        <h1>Отчёт по лабораторным работам №7–12</h1>
+        <div class="tabs">
+          ${tabs.map(t => `
+            <button type="button" class="chip-btn ${state.reportTab === t.id ? "active" : ""}" onclick="state.reportTab='${t.id}'; render()">${t.label}</button>
+          `).join("")}
+        </div>
+        <div class="card">${body}</div>
+      `;
+    }
+
+    function render() {
+      updateBookingsCount();
+      const app = document.getElementById("app");
+      if (state.route === "home") app.innerHTML = renderHome();
+      else if (state.route === "catalog") app.innerHTML = renderCatalog();
+      else if (state.route === "tutor") app.innerHTML = renderTutorDetail();
+      else if (state.route === "bookings") app.innerHTML = renderBookings();
+      else if (state.route === "report") app.innerHTML = renderReport();
+    }
+
+    render();
+  </script>
+</body>
+</html>
