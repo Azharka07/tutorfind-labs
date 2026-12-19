@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TutorFind — CSE5131 Презентация</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --soft: #eff6ff;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; color: var(--primary); }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    button {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .slide {
+      width: min(960px, 100%);
+      min-height: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; }
+    p.sub { margin: 0; color: var(--muted); font-size: 17px; }
+    ul { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 17px; }
+    .note {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    a { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">TutorFind · CSE5131</span>
+    <div class="controls">
+      <button id="prevBtn" type="button">← Алдыңғы</button>
+      <span id="counter">1 / 10</span>
+      <button id="nextBtn" class="primary" type="button">Келесі →</button>
+    </div>
+  </header>
+  <main>
+    <section class="slide" id="slideBox"></section>
+  </main>
+  <script>
+    const slides = [
+      {
+        tag: "1 / 10 · Титул",
+        title: "TutorFind — репетитор іздеу платформасының прототипі",
+        sub: "CSE5131 пәніне арналған бейімді UX/UI дизайн және SPA іске асыру",
+        items: [
+          "Автор: Рахымбек Бибіажар",
+          "GitHub Pages: https://azharka07.github.io/tutorfind-app/",
+          "Репозиторий: Azharka07/tutorfind-app"
+        ],
+        note: "Спикер: Жобаны таныстырып, тірі сілтемені ашыңыз."
+      },
+      {
+        tag: "2 / 10 · Мәселе",
+        title: "Неге жаңа UX/UI шешім қажет болды?",
+        sub: "Оқушы мен ұйымдастырушының негізгі кедергілері",
+        items: [
+          "Репетиторларды пәні, форматы мен бағасы бойынша жылдам салыстыру қиын",
+          "Мобильді және десктоп экрандарда каталог пен брондау ыңғайлы болуы керек",
+          "Өтінімдер мен рөлдерді бір жерден бақылау қажет"
+        ],
+        note: "Спикер: Алдыңғы макеттерге сүйеніп, негізгі түйіндерді атаңыз."
+      },
+      {
+        tag: "3 / 10 · Визуал жүйе",
+        title: "Ашық тақырып және бейімді тор",
+        sub: "Десктоп, планшет және смартфонға бейімделген дизайн",
+        items: [
+          "Фон #f8fafc, негізгі акцент #1d4ed8",
+          "Hero-блок: іздеу жолағы және көрсеткіштер (320+, 4.9 ★, 3 800 ₸)",
+          "Инициал аватары бар карточкалар — сыртқы сурет ақауынсыз"
+        ],
+        note: "Спикер: Каталогтағы карточкалардың тұрақтылығын көрсетіңіз."
+      },
+      {
+        tag: "4 / 10 · Пәндер және сүзу",
+        title: "Танымал пәндер және каталог сүзгісі",
+        sub: "Лезде іздеу және сұрыптау сценарийі",
+        items: [
+          "Математика, Ағылшын, Физика, Бағдарламалау бойынша жылдам өту",
+          "Формат (Онлайн/Офлайн), шекті баға және рейтинг бойынша сүзу",
+          "Нәтиже санын нақты уақытта жаңарту"
+        ],
+        note: "Спикер: Математика пәнін басып, тордың өзгеруін көрсетіңіз."
+      },
+      {
+        tag: "5 / 10 · SPA архитектурасы",
+        title: "Бір файлдық SPA құрылымы",
+        sub: "HTML5, CSS3 және Vanilla JavaScript",
+        items: [
+          "Барлық логика мен интерфейс бір index.html файлында",
+          "Сыртқы фреймворк тәуелділіктері жоқ",
+          "GitHub Pages арқылы жылдам жариялау"
+        ],
+        note: "Спикер: Қорғау кезінде сервер қателерін болдырмау тәсілін түсіндіріңіз."
+      },
+      {
+        tag: "6 / 10 · Күйді сақтау",
+        title: "localStorage және демо-режим",
+        sub: "tutorfind_ui_v2 кілтімен жергілікті сақтау",
+        items: [
+          "Бетті жаңартқанда өтінімдер мен профиль сақталады",
+          "«Сбросить демо» батырмасы бастапқы күйді қайтарады",
+          "Көрсетілім алдында таза старт жасауға ыңғайлы"
+        ],
+        note: "Спикер: Демо алдында немесе кейін деректерді қалпына келтіруді атаңыз."
+      },
+      {
+        tag: "7 / 10 · Жазылу және слоттар",
+        title: "Уақыт слотын таңдау және өтінім",
+        sub: "Модальды терезедегі толық цикл",
+        items: [
+          "Қолжетімді слоттар: 15:00, 16:30, 18:00, 19:30",
+          "Оқушы аты мен мақсатын көрсетіп өтінім жіберу",
+          "«Мои заявки» бөлімінде мәртебені бақылау және бас тарту"
+        ],
+        note: "Спикер: Билеттегі брондау сценарийін тірідей орындаңыз."
+      },
+      {
+        tag: "8 / 10 · 15% экономикасы",
+        title: "Комиссия және төлем есебі",
+        sub: "Платформа табысы мен репетитор үлесі",
+        items: [
+          "Платформа комиссиясы — 15%",
+          "Әр өтінімде жалпы сома, комиссия және таза төлем есептеледі",
+          "Профильдегі қаржы кестесінде көрінеді"
+        ],
+        note: "Спикер: Мысалы, 4 500 ₸ сабақтан 675 ₸ комиссия ұсталатынын айтыңыз."
+      },
+      {
+        tag: "9 / 10 · Әкімші панелі",
+        title: "KPI, «Войти как» және аудит-лог",
+        sub: "Рөлдік бақылау (admin, tutor, student)",
+        items: [
+          "KPI: айналым, TutorFind табысы (15%), белсенді өтінімдер",
+          "«Войти как» режимі және жоғарғы ескерту жолағы",
+          "Әрекеттер журналында кірулер мен өзгерістерді тіркеу"
+        ],
+        note: "Спикер: Оқушы атынан кіріп, админге қайтып журналды көрсетіңіз."
+      },
+      {
+        tag: "10 / 10 · Қорытынды",
+        title: "Нәтиже және келесі қадамдар",
+        sub: "Прототип дайын, даму жоспары айқын",
+        items: [
+          "Шектеулер: нақты авторизация, төлем шлюзі және ортақ ДҚ жоқ",
+          "Келесі кезең: backend/API қосу және нақты фото-профильдер",
+          "Сұрақтарыңызға жауап беруге дайынмын"
+        ],
+        note: "Спикер: Қысқа қорытынды жасап, комиссия сұрақтарына өтіңіз."
+      }
+    ];
+
+    let idx = 0;
+    const box = document.getElementById("slideBox");
+    const counter = document.getElementById("counter");
+
+    function render() {
+      const s = slides[idx];
+      box.innerHTML = `
+        <div>
+          <span class="tag">${s.tag}</span>
+          <h1>${s.title}</h1>
+          <p class="sub">${s.sub}</p>
+          <ul style="margin-top:20px;">${s.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+        <div class="note">${s.note}</div>
+      `;
+      counter.textContent = `${idx + 1} / ${slides.length}`;
+    }
+
+    document.getElementById("prevBtn").onclick = () => { idx = (idx - 1 + slides.length) % slides.length; render(); };
+    document.getElementById("nextBtn").onclick = () => { idx = (idx + 1) % slides.length; render(); };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { idx = (idx + 1) % slides.length; render(); }
+      if (e.key === "ArrowLeft") { idx = (idx - 1 + slides.length) % slides.length; render(); }
+    });
+    render();
+  </script>
+</body>
+</html>
